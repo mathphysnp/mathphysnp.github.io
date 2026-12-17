@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MathPhys NP | Official notes in mathematics, physics and science</title>
+<link rel="icon" href="logo.jpg">
+<style>
+:root{--navy:#0c2052;--blue:#0066dc;--red:#da141c;--gold:#ffb800;--green:#1e9632}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:var(--navy);line-height:1.6;border-top:8px solid;border-image:linear-gradient(90deg,var(--blue),var(--green),var(--gold),var(--red)) 1}
+main,header,footer{max-width:760px;margin:auto;padding:24px 18px}
+header{text-align:center}
+header img{width:min(240px,65%);border-radius:50%}
+h1{font:700 clamp(2rem,8vw,3.2rem)/1.15 Georgia,serif;margin:12px 0 4px}
+h1 span,h2 span{color:var(--red)}
+input{width:100%;font:inherit;padding:13px 18px;border:2px solid var(--blue);border-radius:30px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:inherit;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:30px;padding:5px 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);color:#fff}
+ul{list-style:none;padding:0}
+li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 0 16px 14px;border-bottom:1px solid #d8e0ee;border-left:6px solid var(--c)}
+li div{flex:1 1 200px;overflow-wrap:anywhere}
+li small{display:block;color:#52607d}
+a{background:var(--blue);color:#fff;text-decoration:none;padding:7px 18px;border-radius:30px}
+a+a{background:var(--red)}
+footer{text-align:center;border-top:1px solid #d8e0ee}
+#menu{position:sticky;top:0;background:var(--navy);display:flex;gap:4px;overflow-x:auto;justify-content:safe center;padding:8px;margin:0}
+#menu a,#menu a+a{background:none;white-space:nowrap;padding:6px 14px}
+#menu a[aria-current]{background:var(--gold);color:var(--navy)}
+h2{font-family:Georgia,serif;margin-bottom:6px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;border-radius:12px}
+.right{border-color:var(--green);background:#e3f6e7}.wrong{border-color:var(--red);background:#fde7e8}
+.q{padding:12px 0;border-bottom:1px solid #d8e0ee}
+</style></head><body>
+<header>
+<img src="logo.jpg" alt="MathPhys NP logo">
+<h1>MathPhys <span>NP</span></h1>
+<p>Official notes and PDFs for mathematics, physics and science.</p>
+</header>
+<nav id="menu"></nav>
+<main>
+<h2 id="title"></h2>
+<p id="extra"></p>
+<input id="q" type="search" placeholder="Search notes, for example: force" aria-label="Search notes">
+<nav id="tabs"></nav>
+<p id="msg">Loading notes…</p>
+<ul id="list"></ul>
+</main>
+<footer>© MathPhys NP</footer>
+<script>
+const $=id=>document.getElementById(id);
+const user=location.hostname.split('.')[0];
+const repo=location.pathname.split('/')[1];
+const name=!repo||repo.endsWith('.html')?user+'.github.io':repo;
+const colors={Mathematics:'var(--blue)',Physics:'var(--red)',Science:'var(--green)',Other:'var(--gold)'};
+const pages=['Home','Notes','Research','Others','MCQ','Updates','About'];
+let files=[],updates=[],quiz=[],page='Home',subject='All',loaded=false,score=0,done=0;
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function row(title,sub,color){const li=el('li',''),box=el('div','');li.style.setProperty('--c',color);box.append(el('strong',title),el('small',sub));li.append(box);return li}
+function pdf(f){
+  const li=row(f.title,f.section+', '+f.subject,colors[f.subject]),read=el('a','Read'),get=el('a','Download');
+  read.href=get.href=encodeURIComponent(f.file);read.target='_blank';get.download=f.file;li.append(read,get);return li;
+}
+const news=u=>row(u[1]||u[0],u[1]?[u[0],...u.slice(2)].join(' · '):'','var(--gold)');
+function question(item){
+  const box=el('li','','q'),d=el('div','');d.append(el('small',item.subject),el('strong',item.q));
+  item.options.forEach(o=>{
+    const b=el('button',o.text,'opt');
+    b.onclick=()=>{
+      done++;if(o.ok)score++;
+      [...d.querySelectorAll('button')].forEach((x,i)=>{x.disabled=true;if(item.options[i].ok)x.classList.add('right')});
+      if(!o.ok)b.classList.add('wrong');
+      $('extra').textContent='Score: '+score+' out of '+done;
+    };d.append(b);
+  });
+  box.style.setProperty('--c','transparent');box.append(d);return box;
+}
+function show(){
+  const q=$('q').value.toLowerCase(),has=t=>t.toLowerCase().includes(q);
+  const pick=s=>subject==='All'||s===subject;
+  let items=[];
+  const isFile=['Notes','Research','Others'].includes(page);
+  $('q').hidden=!isFile;$('tabs').hidden=!isFile&&page!=='MCQ';
+  $('title').textContent=page==='Home'?'Latest':page==='MCQ'?'MCQ practice':page;
+  $('extra').textContent='';score=done=0;
+  if(page==='Home')items=[...updates.slice(0,3).map(news),...files.slice(0,5).map(pdf)];
+  if(isFile)items=files.filter(f=>f.section===page&&pick(f.subject)&&has(f.title)).map(pdf);
+  if(page==='MCQ')items=quiz.filter(x=>pick(x.subject)).map(question);
+  if(page==='Updates')items=updates.map(news);
+  if(page==='About')$('extra').textContent='MathPhys NP shares mathematics, physics and science learning material: notes, research, MCQ practice and updates.';
+  $('list').replaceChildren(...items);
+  $('msg').textContent=items.length||page==='About'?'':loaded?'Nothing here yet. Please check back soon.':'Loading…';
+}
+function route(){
+  const p=location.hash.slice(1);page=pages.includes(p)?p:'Home';
+  [...$('menu').children].forEach(a=>a.textContent===page?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  show();
+}
+pages.forEach(p=>{const a=el('a',p);a.href='#'+p;$('menu').append(a)});
+['All',...Object.keys(colors)].forEach(s=>{
+  const b=el('button',s);b.setAttribute('aria-pressed',s===subject);
+  b.onclick=()=>{subject=s;[...$('tabs').children].forEach(x=>x.setAttribute('aria-pressed',x===b));show()};
+  $('tabs').append(b);
+});
+$('q').oninput=show;onhashchange=route;route();
+const text=f=>fetch(f,{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'');
+const getFiles=fetch(`https://api.github.com/repos/${user}/${name}/contents`).then(r=>r.ok?r.json():[]).then(list=>{
+  files=list.filter(f=>/\.pdf$/i.test(f.name)).map(f=>{
+    const parts=f.name.replace(/\.pdf$/i,'').split(' - ');
+    const section=parts.length>1&&['Notes','Research','Others'].includes(parts[0])?parts.shift():'Notes';
+    const s=parts.length>1&&Object.keys(colors).includes(parts[0])?parts.shift():'Other';
+    return {file:f.name,section,subject:s,title:parts.join(' - ')};
+  });
+}).catch(()=>{});
+Promise.all([getFiles,
+text('updates.txt').then(t=>updates=t.split('\n').filter(l=>l.trim()).map(l=>l.split('|').map(x=>x.trim())).sort((a,b)=>b[0].localeCompare(a[0]))),
+text('mcq.txt').then(t=>quiz=t.replace(/\r/g,'').split(/\n\s*\n/).map(block=>{
+  const [first,...opts]=block.trim().split('\n');const [s,...q]=first.split(':');
+  return {subject:s.trim(),q:q.join(':').trim(),options:opts.map(o=>({ok:o.startsWith('*'),text:o.replace(/^\*/,'').trim()}))};
+}).filter(x=>x.q&&x.options.length>1&&colors[x.subject]))
+]).then(()=>{loaded=true;show()});
+</script>
+</body></html>
