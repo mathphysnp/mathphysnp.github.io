@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Syllabus | MathPhys NP</title>
+<link rel="icon" href="logo.jpg">
+<style>
+:root{--navy:#0c2052;--blue:#0066dc;--bg:#fff;--line:#d8e0ee;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--navy:#e4ebff;--blue:#6cb0ff;--bg:#0d1326;--line:#2c3859}}
+body{margin:0;font:17px/1.6 system-ui,sans-serif;background:var(--bg);color:var(--navy);border-top:8px solid var(--blue)}
+main{max-width:760px;margin:auto;padding:18px}
+h1,h2{font-family:Georgia,serif}
+h3{color:var(--blue);margin-bottom:4px}
+a{color:var(--blue)}
+.card{display:block;border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:10px;padding:14px 16px;margin:10px 0;text-decoration:none;color:var(--navy);font-weight:600}
+input{box-sizing:border-box;width:100%;font:inherit;padding:12px 16px;border:2px solid var(--blue);border-radius:30px}
+ul{margin:6px 0 0;padding-left:20px;font-weight:400}
+.card[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">Home</a> | <a href="#">Syllabus</a></p>
+<div id="view"></div>
+</main>
+<script>
+// {} = folder, [..] = chapter list, "file.html" = a page, null = coming soon
+const soon=(...names)=>Object.fromEntries(names.map(n=>[n,null]));
+const classes=(a,b=a)=>({"Class 11":soon(...a),"Class 12":soon(...b)});
+const science=classes(["Mathematics","Physics","Chemistry","Biology","Computer Science","English","Nepali"]);
+const data={
+ "SEE":soon("Mathematics","Science","English","Nepali","Social Studies"),
+ "+2 Science":science,
+ "+2 Management":classes(["Accountancy","Economics","Business Studies","English","Nepali"]),
+ "+2 Education":classes(["Education","English","Nepali"]),
+ "Bachelor":{"B.Tech":{},"B.Ed":{},"BSc":{}}
+};
+science["Class 12"].Mathematics="class12-maths.html";
+science["Class 12"].Physics=[
+    ["Mechanics",["Rotational dynamics","Periodic motion","Fluid statics"]],
+    ["Heat & Thermodynamics",["First law of thermodynamics","Second law of thermodynamics"]],
+    ["Waves & Optics",["Wave motion","Mechanical waves","Wave in pipes and strings","Acoustic phenomena","Nature and propagation of light","Interference","Diffraction","Polarization"]],
+    ["Electricity & Magnetism",["Electrical circuits","Thermoelectric effects","Magnetic field","Magnetic properties of materials","Electromagnetic induction","Alternating currents"]],
+    ["Modern Physics",["Electrons","Photons","Semiconductor devices","Quantization of energy","Radioactivity and nuclear reaction","Recent trends in physics"]]
+   ];
+// [Class 11 code, Class 12 code]
+const codes={Nepali:["Nep. 001","Nep. 002"],English:["Eng. 003","Eng. 004"],Mathematics:["Mat. 007 / 401","Mat. 008 / 402"],
+ Physics:["Phy. 101","Phy. 102"],Chemistry:["Che. 301","Che. 302"],Biology:["Bio. 201","Bio. 202"],"Computer Science":["Com. 427","Com. 428"],
+ Accountancy:["Acc. 103","Acc. 104"],Economics:["Eco. 303","Eco. 304"],"Business Studies":["","Bus. 216"],Education:["Ed. 203","Ed. 204"]};
+const label=(name,path)=>{const c=codes[name]?.[["Class 11","Class 12"].indexOf(path.at(-1))];return c?name+' ('+c+')':name};
+science["Class 12"].Chemistry=[
+["General & Physical Chemistry",[
+["Volumetric Analysis","Gravimetric and volumetric analysis; Equivalent weight of elements and compounds; Concentration units; Primary and secondary standards; Law of equivalence, normality equation; Titration and its types"],
+["Ionic Equilibrium","Arrhenius, Brønsted-Lowry and Lewis concepts; Ostwald’s dilution law; Kw, Ka, Kb, pKa, pKb; pH; Solubility product; Common ion effect; Buffers; Indicators; Salts and hydrolysis"],
+["Chemical Kinetics","Rate of reaction; Rate law, order, molecularity; Zero and first order equations; Half-life; Collision theory, activation energy; Factors affecting rate; Catalysis"],
+["Thermodynamics","Internal energy, first law; Enthalpy changes; Laplace’s and Hess’s laws; Entropy; Second law; Gibbs free energy; ΔG and equilibrium constant"],
+["Electrochemistry","Electrode potential; Types of electrodes; Electrochemical series; Voltaic cell; Cell potential and free energy; Batteries and fuel cells"]]],
+["Inorganic Chemistry",[
+["Transition Metals","Oxidation states; Complex ions; Shapes and d-orbitals; Colour; Catalytic properties"],
+["Studies of Heavy Metals","Copper, zinc, mercury and silver: extraction, properties, uses, compounds; Iron: extraction, steel, corrosion"]]],
+["Organic Chemistry",[
+["Haloalkanes","Nomenclature, isomerism, classification; Preparation; Physical properties; SN1 and SN2; Substitution products; Elimination, reduction, Wurtz reaction; Trichloromethane"],
+["Haloarenes","Nomenclature, isomerism; Preparation of chlorobenzene; Properties; Uses"],
+["Alcohols","Nomenclature, isomerism, classification; Victor Meyer’s method; Preparation; Absolute and power alcohol; Properties"],
+["Phenols","Nomenclature, preparation; Physical properties; Acidic nature and reactions; Tests; Uses"],
+["Ethers","Nomenclature, isomerism; Williamson’s synthesis; Physical properties; Reactions of ethoxyethane; Uses"],
+["Aldehydes and Ketones","Aliphatic; Aromatic"],
+["Carboxylic Acids and Derivatives","Aliphatic and aromatic acids; Acid halides, amides, esters, anhydrides"],
+["Nitro Compounds","Nitroalkanes; Nitrobenzene"],
+["Amines","Aliphatic amines; Aniline"],
+["Organometallic Compounds","Introduction; Metal-carbon bond; Grignard reagent"]]],
+["Applied Chemistry",[
+["Chemistry in the Service of Mankind","Polymers; Dyes; Drugs; Pesticides"],
+["Cement","Raw materials; Production steps; Types; Portland process; Industry in Nepal"],
+["Paper and Pulp","Raw materials; Production stages; Paper quality"],
+["Nuclear Chemistry and Radioactivity","Radioactivity; Fission and fusion; Uses and harmful effects"]]]
+];
+const view=document.getElementById('view');
+function add(tag,text,href){
+ const e=document.createElement(tag);e.textContent=text;
+ if(href){e.href=href;e.className='card'}
+ view.append(e);
+}
+const link=p=>'#'+p.map(encodeURIComponent).join('/');
+function show(){
+ view.replaceChildren();
+ const path=location.hash.slice(1).split('/').filter(Boolean).map(decodeURIComponent);
+ let node=data;
+ for(const k of path){if(!node||!Object.hasOwn(node,k)){location.hash='';return}node=node[k]}
+ add('h1',path.map((k,i)=>label(k,path.slice(0,i))).join(' / ')||'Syllabus');
+ if(path.length)add('a','Back',link(path.slice(0,-1)));
+ if(path.join()==='Bachelor')add('p','Choose your faculty.');
+ if(Array.isArray(node)){
+  const box=document.createElement('input');box.type='search';box.placeholder='Search a chapter';view.append(box);
+  let n=1;const groups=[];
+  for(const [group,list] of node){
+   add('h3',group);const h=view.lastChild,cards=[];groups.push([h,cards]);
+   for(const ch of list){
+    const [title,topics]=[].concat(ch),d=document.createElement('div'),t=document.createElement('strong');
+    d.className='card';t.textContent=n++ +'. '+title;d.append(t);
+    if(topics){const ul=document.createElement('ul');for(const x of topics.split('; ')){const li=document.createElement('li');li.textContent=x;ul.append(li)}d.append(ul)}
+    view.append(d);cards.push(d);
+   }
+  }
+  box.oninput=()=>{const q=box.value.toLowerCase();for(const [h,cards] of groups){for(const d of cards)d.hidden=!d.textContent.toLowerCase().includes(q);h.hidden=cards.every(d=>d.hidden)}};
+ }else if(!node||!Object.keys(node).length)add('p','Coming soon.');
+ else for(const [name,v] of Object.entries(node))add('a',label(name,path),typeof v==='string'?v:link([...path,name]));
+}
+onhashchange=show;show();
+</script>
+</body>
+</html>
